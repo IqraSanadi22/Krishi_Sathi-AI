@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback } from 'react'
-import { Upload, Camera, X, ImageIcon } from 'lucide-react'
+import { Upload, Camera, X, CheckCircle2 } from 'lucide-react'
 import type { Language } from '../types'
 import { tr } from '../types/translations'
 
@@ -47,31 +47,38 @@ export default function ImageUpload({
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) handleFile(file)
-    // Reset input so the same file can be re-selected
     e.target.value = ''
   }
 
   if (previewUrl) {
     return (
-      <div className="relative group rounded-2xl overflow-hidden border-2 border-green-200 shadow-sm">
-        <img
-          src={previewUrl}
-          alt="Selected crop leaf"
-          className="w-full max-h-80 object-contain bg-gray-50"
-        />
-        <button
-          onClick={onImageRemoved}
-          disabled={disabled}
-          className="absolute top-3 right-3 bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5
-                     shadow-lg transition-colors disabled:opacity-50"
-          aria-label={tr('uploadRemove', language)}
-        >
-          <X className="w-4 h-4" />
-        </button>
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/50 to-transparent
-                        p-3 flex items-center gap-2">
-          <ImageIcon className="w-4 h-4 text-white" />
-          <span className="text-white text-sm font-medium">Image ready for analysis</span>
+      <div className="relative group rounded-3xl overflow-hidden border border-slate-200/80 bg-slate-950/5 shadow-apple-md">
+        <div className="relative max-h-96 w-full flex items-center justify-center p-3 bg-gradient-to-b from-slate-900/5 to-slate-900/10">
+          <img
+            src={previewUrl}
+            alt="Selected crop leaf"
+            className="w-full max-h-84 object-contain rounded-2xl shadow-apple-sm transition-transform duration-300 group-hover:scale-[1.01]"
+          />
+        </div>
+        
+        {/* Floating Apple-like control bar */}
+        <div className="absolute top-4 right-4 flex items-center gap-2">
+          <button
+            onClick={onImageRemoved}
+            disabled={disabled}
+            className="bg-white/90 hover:bg-red-50 hover:text-red-600 text-slate-700 backdrop-blur-md rounded-full p-2.5 shadow-apple-md transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-50"
+            aria-label={tr('uploadRemove', language)}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="px-5 py-3.5 bg-white/95 backdrop-blur-md border-t border-slate-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span className="text-xs font-semibold text-slate-800">Leaf Image Mounted & Validated</span>
+          </div>
+          <span className="text-[11px] font-medium text-slate-400">Ready for ResNet-18 Analysis</span>
         </div>
       </div>
     )
@@ -84,49 +91,57 @@ export default function ImageUpload({
         onDragOver={(e) => { e.preventDefault(); if (!disabled) setDragOver(true) }}
         onDragLeave={() => setDragOver(false)}
         className={`
-          relative border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all
+          relative border-2 border-dashed rounded-3xl p-8 sm:p-12 text-center cursor-pointer transition-all duration-300
           ${dragOver
-            ? 'border-green-500 bg-green-50'
-            : 'border-gray-300 bg-gray-50 hover:border-green-400 hover:bg-green-50/50'}
-          ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
+            ? 'border-emerald-500 bg-emerald-50/60 shadow-glow scale-[1.005]'
+            : 'border-slate-300/80 bg-slate-50/50 hover:border-emerald-500/60 hover:bg-white'}
+          ${disabled ? 'opacity-40 cursor-not-allowed' : ''}
         `}
         onClick={() => !disabled && fileInputRef.current?.click()}
         role="group"
         aria-label={tr('uploadAreaLabel', language)}
       >
-        <div className="flex flex-col items-center gap-4">
-          <div className={`w-16 h-16 rounded-full flex items-center justify-center transition-colors
-            ${dragOver ? 'bg-green-200' : 'bg-green-100'}`}>
-            <Upload className={`w-7 h-7 ${dragOver ? 'text-green-700' : 'text-green-600'}`} />
+        <div className="flex flex-col items-center gap-4 max-w-sm mx-auto">
+          {/* Visual Icon Halo */}
+          <div className={`w-18 h-18 rounded-3xl flex items-center justify-center p-4 transition-all duration-300 shadow-apple-sm ${
+            dragOver ? 'bg-emerald-600 text-white scale-110' : 'bg-white text-emerald-700 border border-slate-200/60'
+          }`}>
+            <Upload className="w-8 h-8" />
           </div>
+
           <div>
-            <p className="text-gray-700 font-medium">{tr('uploadDrag', language)}</p>
-            <p className="text-gray-400 text-sm mt-1">{tr('uploadOr', language)}</p>
+            <p className="text-slate-900 font-bold text-base tracking-tight">{tr('uploadDrag', language)}</p>
+            <p className="text-slate-400 text-xs mt-1">{tr('uploadOr', language)}</p>
           </div>
-          <div className="flex flex-wrap gap-3 justify-center">
+
+          {/* Action buttons */}
+          <div className="flex flex-wrap gap-2.5 justify-center w-full pt-1">
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click() }}
               disabled={disabled}
-              className="btn-primary text-sm py-2 px-5 flex items-center gap-2"
+              className="btn-primary text-xs sm:text-sm py-2.5 px-5 flex items-center gap-2"
             >
-              <Upload className="w-4 h-4" />
-              {tr('uploadBrowse', language)}
+              <Upload className="w-4 h-4 text-emerald-200" />
+              <span>{tr('uploadBrowse', language)}</span>
             </button>
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); cameraInputRef.current?.click() }}
               disabled={disabled}
-              className="btn-secondary text-sm py-2 px-5 flex items-center gap-2"
+              className="btn-secondary text-xs sm:text-sm py-2.5 px-5 flex items-center gap-2"
             >
-              <Camera className="w-4 h-4" />
-              {tr('uploadCamera', language)}
+              <Camera className="w-4 h-4 text-slate-600" />
+              <span>{tr('uploadCamera', language)}</span>
             </button>
           </div>
-          <p className="text-xs text-gray-400">{tr('uploadValidTypes', language)} · {tr('uploadMaxSize', language)}</p>
+
+          <div className="pt-2 text-[11px] font-medium text-slate-400">
+            {tr('uploadValidTypes', language)} · {tr('uploadMaxSize', language)}
+          </div>
         </div>
 
-        {/* Hidden file inputs */}
+        {/* Hidden inputs with exact ARIA labels */}
         <input
           ref={fileInputRef}
           type="file"
@@ -149,9 +164,9 @@ export default function ImageUpload({
       </div>
 
       {error && (
-        <div role="alert" className="mt-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-700 text-sm flex items-start gap-2">
-          <X className="w-4 h-4 mt-0.5 flex-shrink-0" />
-          {error}
+        <div role="alert" className="mt-4 bg-red-500/10 border border-red-500/20 rounded-2xl px-4 py-3 text-red-800 text-sm flex items-start gap-2.5 animate-slide-up">
+          <X className="w-4 h-4 mt-0.5 text-red-600 flex-shrink-0" />
+          <span className="font-medium">{error}</span>
         </div>
       )}
     </div>
