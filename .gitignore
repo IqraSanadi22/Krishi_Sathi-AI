@@ -1,0 +1,34 @@
+# Node modules and build artifacts
+node_modules/
+dist/
+.vite/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Environment files (never commit these)
+.env
+backend/.env
+
+# Model cache (large files downloaded by Hugging Face)
+# These are cached automatically and should not be committed
+~/.cache/huggingface/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log

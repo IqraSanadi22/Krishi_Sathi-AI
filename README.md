@@ -1,0 +1,302 @@
+# KrishiSathi AI 🌿
+
+**Smart Crop Care, Better Farming**
+
+KrishiSathi AI is an AI-powered crop disease detection system for Indian farmers. Upload a photo of a crop leaf and receive disease identification, management guidance, and prevention tips — in English, Kannada, or Hindi.
+
+---
+
+## ⚠️ Important Disclaimer
+
+- Predictions are **AI-generated possibilities**, not guaranteed diagnoses.
+- The model was trained on the PlantVillage dataset (controlled conditions). Performance on real farm photographs may vary.
+- **Always consult a certified agricultural expert or Krishi Vigyan Kendra (KVK)** for confirmed diagnosis and safe treatment advice.
+- KrishiSathi AI does not prescribe pesticides, dosages, or specific chemical treatments.
+
+---
+
+## 📋 Required Software
+
+Before starting, make sure you have installed:
+
+| Software | Version | Download |
+|---|---|---|
+| Python | 3.10 or newer | https://www.python.org/downloads/ |
+| Node.js | 18 or newer | https://nodejs.org/ |
+| npm | Comes with Node.js | — |
+| Git (optional) | Any version | https://git-scm.com/ |
+
+To check your versions, open a terminal (Command Prompt or PowerShell) and type:
+
+```
+python --version
+node --version
+npm --version
+```
+
+---
+
+## 🔑 Gemini API Key (Required for Full AI Guidance)
+
+KrishiSathi AI uses the Google Gemini API to generate farmer-friendly disease explanations.
+
+### How to get a Gemini API key (free):
+1. Go to: https://aistudio.google.com/app/apikey
+2. Sign in with your Google account.
+3. Click **Create API Key**.
+4. Copy the key.
+
+### How to configure it:
+1. Open the `backend/` folder.
+2. Create a file called `.env` (copy from `.env.example`):
+
+```
+copy backend\.env.example backend\.env
+```
+
+3. Open `backend\.env` in Notepad and replace `your_gemini_api_key_here` with your actual key:
+
+```
+GEMINI_API_KEY=AIza...your_actual_key_here
+```
+
+> **Important:** Never share your `.env` file or commit it to Git.
+
+> **If you skip this step:** The app still works! You will see basic fallback guidance in English only. A message will clearly tell you that Gemini is not configured.
+
+---
+
+## 🚀 Setup Instructions (Windows)
+
+### Step 1 — Set up the Backend
+
+Open **PowerShell** or **Command Prompt** and run:
+
+```powershell
+# Navigate to the backend folder
+cd path\to\KrishiSathi-AI\backend
+
+# Create a Python virtual environment
+python -m venv venv
+
+# Activate it
+venv\Scripts\activate
+
+# Install required Python packages
+pip install -r requirements.txt
+```
+
+> ⏳ The first install may take several minutes because it downloads PyTorch and Transformers.
+
+### Step 2 — Start the Backend
+
+In the same terminal (with the venv activated):
+
+```powershell
+python main.py
+```
+
+You should see:
+
+```
+INFO:     Loading image-classification model …
+INFO:     Model loaded successfully.
+INFO:     Uvicorn running on http://0.0.0.0:8000
+```
+
+> ⏳ The **first time** the backend starts, it downloads the `neghani/plantvillage-resnet18` model from Hugging Face (~45 MB). This requires an internet connection. Subsequent starts use the cached model.
+
+> Leave this terminal open. The backend must keep running.
+
+### Step 3 — Set up and Start the Frontend
+
+Open a **new** PowerShell or Command Prompt window:
+
+```powershell
+# Navigate to the frontend folder
+cd path\to\KrishiSathi-AI\frontend
+
+# Install Node.js packages (only needed once)
+npm install
+
+# Start the development server
+npm run dev
+```
+
+You should see:
+
+```
+  VITE v6.x  ready in xxx ms
+  ➜  Local:   http://localhost:5173/
+```
+
+### Step 4 — Open the Application
+
+Open your web browser and go to:
+
+```
+http://localhost:5173
+```
+
+---
+
+## 🧪 How to Test the Application
+
+### Test 1: Health check
+Open a browser or use PowerShell to check the backend is running:
+```powershell
+Invoke-WebRequest http://localhost:8000/health | Select-Object -ExpandProperty Content
+```
+Expected: `{"status":"ok","service":"KrishiSathi AI Backend"}`
+
+### Test 2: Upload a leaf image
+1. Click **Identify Crop Disease** on the home page.
+2. Upload a `.jpg` or `.png` image of a plant leaf.
+3. Click **Analyse Image**.
+4. You should see the top-3 predictions with model scores.
+
+### Test 3: Get guidance
+5. Click **Get Management Guidance**.
+6. If your Gemini API key is configured, you will see a full AI explanation.
+7. If not, you will see a clearly labelled basic fallback.
+
+### Test 4: Language switching
+8. Use the language selector in the top-right corner to switch between English, ಕನ್ನಡ, and हिन्दी.
+9. Click **Analyse Image** again to get guidance in your selected language.
+
+### Test 5: Invalid file handling
+- Try uploading a `.txt` or `.pdf` file — you should see a clear error message.
+- Try uploading a file larger than 10 MB — you should see a size error.
+
+---
+
+## 🌐 API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check if the backend is running |
+| POST | `/predict` | Upload a leaf image, get top-3 predictions |
+| POST | `/recommendations` | Get disease guidance in a selected language |
+
+### Example: Test /predict with curl
+```powershell
+curl -X POST http://localhost:8000/predict -F "file=@your_leaf_image.jpg"
+```
+
+### Interactive API docs
+When the backend is running, visit: http://localhost:8000/docs
+
+---
+
+## 📁 Project Structure
+
+```
+KrishiSathi-AI/
+├── backend/
+│   ├── main.py              # FastAPI app — entry point, routes, CORS
+│   ├── predict.py           # HuggingFace image classifier
+│   ├── recommendations.py   # Gemini AI guidance generator
+│   ├── knowledge_base.py    # Curated disease knowledge base (editable)
+│   ├── requirements.txt     # Python dependencies
+│   ├── .env.example         # Template for environment variables
+│   └── .env                 # YOUR keys (never commit this!)
+│
+├── frontend/
+│   ├── src/
+│   │   ├── App.tsx                    # Root app with routing
+│   │   ├── main.tsx                   # React entry point
+│   │   ├── index.css                  # Global styles + Tailwind
+│   │   ├── components/
+│   │   │   ├── Navbar.tsx             # Top navigation + language selector
+│   │   │   ├── Footer.tsx             # Footer
+│   │   │   ├── ImageUpload.tsx        # Drag-drop / camera image upload
+│   │   │   ├── PredictionCard.tsx     # Shows top-3 predictions with scores
+│   │   │   ├── RecommendationCard.tsx # Shows AI-generated guidance
+│   │   │   └── LoadingSpinner.tsx     # Loading indicator
+│   │   ├── pages/
+│   │   │   ├── HomePage.tsx           # Landing page
+│   │   │   ├── DetectPage.tsx         # Upload + predict + recommend flow
+│   │   │   └── AboutPage.tsx          # About, limitations, tech stack
+│   │   ├── hooks/
+│   │   │   └── useApi.ts              # API call functions (predict, recommend)
+│   │   └── types/
+│   │       ├── index.ts               # TypeScript interfaces
+│   │       └── translations.ts        # All UI strings in EN/KN/HI
+│   ├── index.html
+│   ├── vite.config.ts
+│   ├── tailwind.config.js
+│   └── package.json
+│
+├── .gitignore
+└── README.md
+```
+
+---
+
+## ❌ Common Errors and Fixes
+
+### Error: `python` not recognised
+**Fix:** Install Python from https://www.python.org/downloads/ and make sure to tick "Add Python to PATH" during install.
+
+### Error: `ModuleNotFoundError: No module named 'fastapi'`
+**Fix:** Make sure your virtual environment is activated:
+```powershell
+venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Error: `OSError: Can't load model 'neghani/plantvillage-resnet18'`
+**Fix:** You need an internet connection the first time. The model (~45 MB) is downloaded and cached in `~/.cache/huggingface/`. Check your connection and try again.
+
+### Error: Prediction returns `503 Service Unavailable`
+**Fix:** The model failed to load. Check the backend terminal for the exact error. Often caused by no internet connection on first run, or insufficient RAM (the model needs ~500 MB).
+
+### Error: Frontend shows "Network Error" or "Failed to fetch"
+**Fix:** Make sure the backend is running (`python main.py`) before using the frontend. The backend must be on `http://localhost:8000`.
+
+### Error: `'venv\Scripts\activate' is not recognized`
+**Fix:** Use PowerShell, not the basic Command Prompt. Or use:
+```
+.\venv\Scripts\Activate.ps1
+```
+
+### Gemini guidance always shows "Fallback"
+**Fix:** Set your `GEMINI_API_KEY` in `backend/.env`. See the **Gemini API Key** section above.
+
+### PowerShell: `&&` is not recognised
+**Fix:** Use `;` instead of `&&` in PowerShell, or run each command on a separate line.
+
+---
+
+## 🌱 Adding New Crops and Diseases
+
+The knowledge base is in `backend/knowledge_base.py`. To add a new crop or disease:
+
+1. Open `backend/knowledge_base.py`.
+2. Add a new entry to the `DISEASE_KB` dictionary following the existing format.
+3. Add any label aliases to the `_ALIASES` dictionary.
+4. Restart the backend.
+
+No database or migration is needed — it's just a Python dictionary that agricultural experts can review.
+
+---
+
+## 🔮 Features Requiring Further Configuration
+
+| Feature | Status | Action Required |
+|---|---|---|
+| Gemini AI guidance | Needs API key | Get key from Google AI Studio |
+| GPU acceleration | Auto-detected | Installs CUDA version of PyTorch if GPU available |
+| Production deployment | Not configured | Set up a production WSGI/ASGI host |
+| Persistent image storage | Not implemented | Add cloud storage if needed |
+| Login / authentication | Not included by design | MVP focuses on core functionality |
+
+---
+
+## 🏆 Built For
+
+This project was built as a hackathon MVP for the **KrishiSathi AI** challenge — an intelligent multilingual recommendation system to help Indian farmers identify crop diseases and access reliable agricultural guidance in their native languages.
+
+---
+
+*KrishiSathi AI — Empowering farmers with knowledge, one leaf at a time. 🌿*
