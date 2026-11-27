@@ -26,7 +26,7 @@ describe('DetectPage image preview lifecycle', () => {
 
   it('revokes replaced preview URLs and the final URL on unmount', () => {
     const { unmount } = render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <DetectPage language="en" />
       </MemoryRouter>,
     )
