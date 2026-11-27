@@ -1,0 +1,7 @@
+frontend/
+backend/venv/
+backend/.env
+.git
+.gitignore
+*.log
+__pycache__
