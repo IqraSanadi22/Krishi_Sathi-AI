@@ -213,17 +213,17 @@ Deployment is prepared but is not created automatically. The backend uses the ro
 
 ### Backend — Render
 
-1. In Render, create a Blueprint from this repository and select the development branch you want to deploy.
+1. Choose the Vercel project name first so you know its expected `https://<project-name>.vercel.app` origin. In Render, create a Blueprint from this repository and select the development branch you want to deploy.
 2. Render reads `render.yaml` at the repository root. It builds the Docker image and uses `/health` as the health check.
 3. The Blueprint selects a 1 CPU / 2 GB memory service because the image-classification model needs more memory than Render's 512 MB default. Review the current plan and billing in Render before creating the service.
-4. Set `GEMINI_API_KEY` in Render's private environment-variable settings. The key stays on the backend and is never added to frontend settings.
-5. After the Vercel site has a URL, set `CORS_ORIGINS` to that exact origin, for example `https://your-site.vercel.app`. Add additional origins as a comma-separated list. Do not include a trailing slash.
+4. When Render prompts for the `sync: false` values, enter `GEMINI_API_KEY` in its private environment-variable flow and set `CORS_ORIGINS` to the planned Vercel origin. The key stays on the backend and is never added to frontend settings.
+5. After Vercel assigns the site URL, confirm `CORS_ORIGINS` matches that exact origin, for example `https://your-site.vercel.app`. Add additional origins as a comma-separated list. Do not include a trailing slash.
 
 ### Frontend — Vercel
 
 1. Import the repository into Vercel and select the same development branch.
 2. Set **Root Directory** to `frontend`. The build command is `npm run build` and the output directory is `dist`.
-3. Add `VITE_API_BASE_URL` with the Render backend URL, for example `https://your-api.onrender.com`. This value is public browser configuration; never put API keys in a `VITE_` variable.
+3. After Render creates the backend, add `VITE_API_BASE_URL` with its URL, for example `https://your-api.onrender.com`, and redeploy the frontend. This value is public browser configuration; never put API keys in a `VITE_` variable.
 4. Deploy the frontend, then update the backend's `CORS_ORIGINS` to the resulting Vercel origin and redeploy the backend if needed.
 
 ### Verify the live setup
