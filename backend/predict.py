@@ -18,7 +18,7 @@ import logging
 import os
 from typing import Optional
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +26,8 @@ logger = logging.getLogger(__name__)
 _pipeline = None
 _model_id: str = ""
 _model_load_error: Optional[str] = None
+SUPPORTED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP", "GIF"}
+MAX_IMAGE_PIXELS = 40_000_000
 
 
 def load_model() -> None:
@@ -88,22 +90,40 @@ def predict_disease(image_bytes: bytes) -> list[dict]:
     """
     global _pipeline, _model_load_error
 
+    # Validate the file contents before checking model availability so malformed
+    # uploads consistently produce a client error, even during model startup.
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as probe:
+            if probe.format not in SUPPORTED_IMAGE_FORMATS:
+                raise ValueError("Unsupported image format.")
+            if probe.width * probe.height > MAX_IMAGE_PIXELS:
+                raise ValueError("Image dimensions exceed the supported limit.")
+            probe.verify()
+
+        with Image.open(io.BytesIO(image_bytes)) as uploaded_image:
+            uploaded_image.load()
+            image = uploaded_image.convert("RGB")
+    except ValueError:
+        raise
+    except (
+        UnidentifiedImageError,
+        OSError,
+        SyntaxError,
+        Image.DecompressionBombError,
+        Image.DecompressionBombWarning,
+    ) as exc:
+        raise ValueError("Invalid or unreadable image.") from exc
+
     if _pipeline is None:
         error_msg = _model_load_error or "Model is not loaded. Please restart the backend."
         raise RuntimeError(error_msg)
-
-    # Open and validate the image
-    try:
-        image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-    except Exception as exc:
-        raise ValueError(f"Could not open image: {exc}") from exc
 
     # Run prediction
     try:
         results = _pipeline(image)
     except Exception as exc:
         logger.exception("Pipeline inference failed")
-        raise RuntimeError(f"Model inference failed: {exc}") from exc
+        raise RuntimeError("Model inference failed.") from exc
 
     # Normalise output format
     predictions = []

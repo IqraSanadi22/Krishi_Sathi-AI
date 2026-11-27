@@ -50,7 +50,7 @@ def _get_gemini_client():
         logger.info("Gemini client initialised.")
         return _gemini_client
     except Exception as exc:
-        logger.error("Failed to initialise Gemini client: %s", exc)
+        logger.error("Failed to initialise Gemini client (%s).", type(exc).__name__)
         return None
 
 
@@ -115,7 +115,13 @@ Keep the language simple and practical. Avoid jargon. This is for farmers, not s
 
 
 # ── Fallback response ──────────────────────────────────────────────────────────
-def _build_fallback(predictions: list[dict], language: str, kb_info: str) -> str:
+def _build_fallback(
+    predictions: list[dict],
+    language: str,
+    kb_info: str,
+    *,
+    gemini_error: bool = False,
+) -> str:
     top = predictions[0] if predictions else {"label": "Unknown", "score": 0.0}
     label = top["label"]
     score = top["score"]
@@ -124,11 +130,17 @@ def _build_fallback(predictions: list[dict], language: str, kb_info: str) -> str
     note = ""
     if language != "en":
         lang_name = LANGUAGE_NAMES.get(language, language)
-        note = (
-            f"\n\n⚠️ **Translation Notice:** Gemini API is not configured, so this "
-            f"response is in English only. To get guidance in {lang_name}, please set "
-            f"the GEMINI_API_KEY environment variable and restart the backend.\n"
-        )
+        if gemini_error:
+            note = (
+                "\n\n⚠️ **Translation Notice:** This basic fallback is in English only. "
+                "The AI guidance service is temporarily unavailable.\n"
+            )
+        else:
+            note = (
+                f"\n\n⚠️ **Translation Notice:** Gemini is not available, so this "
+                f"response is in English only. To get guidance in {lang_name}, configure "
+                "the GEMINI_API_KEY environment variable.\n"
+            )
 
     confidence_note = ""
     if score < 0.5:
@@ -141,9 +153,22 @@ def _build_fallback(predictions: list[dict], language: str, kb_info: str) -> str
 
     kb_section = f"\n**Knowledge Base Information:**\n{kb_info}" if kb_info else ""
 
-    return f"""## KrishiSathi AI — Basic Guidance (Gemini API Not Configured)
+    if gemini_error:
+        availability_note = (
+            "**ℹ️ Note:** The AI guidance service is temporarily unavailable. "
+            "This response uses the local knowledge base instead.\n"
+        )
+        heading = "Basic Guidance (AI Guidance Temporarily Unavailable)"
+    else:
+        availability_note = (
+            "**ℹ️ Note:** Gemini is not configured or is unavailable. "
+            "This response uses the local knowledge base instead.\n"
+        )
+        heading = "Basic Guidance (Gemini Unavailable)"
 
-**ℹ️ Note:** This is a basic fallback response. The Gemini API is not available. Set the `GEMINI_API_KEY` environment variable for full AI-powered explanations.
+    return f"""## KrishiSathi AI — {heading}
+
+{availability_note}
 {note}{confidence_note}
 
 ---
@@ -198,9 +223,16 @@ def generate_recommendation(predictions: list[dict], language: str = "en") -> di
             "source": "gemini",
         }
     except Exception as exc:
-        logger.error("Gemini API call failed: %s", exc)
-        fallback_text = _build_fallback(predictions, language, kb_info)
-        fallback_text += f"\n\n⚠️ **Gemini API Error:** {exc}"
+        logger.warning(
+            "Gemini API call failed (%s); returning local fallback guidance.",
+            type(exc).__name__,
+        )
+        fallback_text = _build_fallback(
+            predictions,
+            language,
+            kb_info,
+            gemini_error=True,
+        )
         return {
             "recommendation": fallback_text,
             "language": language,

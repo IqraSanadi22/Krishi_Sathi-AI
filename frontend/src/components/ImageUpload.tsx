@@ -25,7 +25,7 @@ export default function ImageUpload({
   const handleFile = useCallback((file: File) => {
     setError(null)
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setError('Invalid file type. Please upload a JPEG, PNG, or WebP image.')
+      setError('Invalid file type. Please upload a JPEG, PNG, WebP, or GIF image.')
       return
     }
     if (file.size > MAX_SIZE_BYTES) {
@@ -81,7 +81,7 @@ export default function ImageUpload({
     <div>
       <div
         onDrop={onDrop}
-        onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
+        onDragOver={(e) => { e.preventDefault(); if (!disabled) setDragOver(true) }}
         onDragLeave={() => setDragOver(false)}
         className={`
           relative border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all
@@ -91,10 +91,8 @@ export default function ImageUpload({
           ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
         `}
         onClick={() => !disabled && fileInputRef.current?.click()}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click() }}
-        aria-label="Upload image area"
+        role="group"
+        aria-label={tr('uploadAreaLabel', language)}
       >
         <div className="flex flex-col items-center gap-4">
           <div className={`w-16 h-16 rounded-full flex items-center justify-center transition-colors
@@ -132,6 +130,7 @@ export default function ImageUpload({
         <input
           ref={fileInputRef}
           type="file"
+          aria-label={tr('uploadBrowse', language)}
           accept="image/jpeg,image/png,image/webp,image/gif"
           className="hidden"
           onChange={onFileChange}
@@ -140,6 +139,7 @@ export default function ImageUpload({
         <input
           ref={cameraInputRef}
           type="file"
+          aria-label={tr('uploadCamera', language)}
           accept="image/*"
           capture="environment"
           className="hidden"
@@ -149,7 +149,7 @@ export default function ImageUpload({
       </div>
 
       {error && (
-        <div className="mt-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-700 text-sm flex items-start gap-2">
+        <div role="alert" className="mt-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-700 text-sm flex items-start gap-2">
           <X className="w-4 h-4 mt-0.5 flex-shrink-0" />
           {error}
         </div>

@@ -168,6 +168,25 @@ Expected: `{"status":"ok","service":"KrishiSathi AI Backend"}`
 - Try uploading a `.txt` or `.pdf` file — you should see a clear error message.
 - Try uploading a file larger than 10 MB — you should see a size error.
 
+### Automated checks
+
+The test-only backend dependency set avoids installing the large ML runtime:
+
+```powershell
+cd backend
+pip install -r requirements-test.txt
+python -m pytest -q
+```
+
+Run the frontend checks from `frontend/`:
+
+```powershell
+npm ci
+npm run test
+npm run lint
+npm run build
+```
+
 ---
 
 ## 🌐 API Endpoints
@@ -188,6 +207,33 @@ When the backend is running, visit: http://localhost:8000/docs
 
 ---
 
+## ☁️ Deployment setup
+
+Deployment is prepared but is not created automatically. The backend uses the root `Dockerfile` and `render.yaml`; the frontend uses the Vercel settings below and `frontend/vercel.json` for SPA routing.
+
+### Backend — Render
+
+1. In Render, create a Blueprint from this repository and select the development branch you want to deploy.
+2. Render reads `render.yaml` at the repository root. It builds the Docker image and uses `/health` as the health check.
+3. The Blueprint selects a 1 CPU / 2 GB memory service because the image-classification model needs more memory than Render's 512 MB default. Review the current plan and billing in Render before creating the service.
+4. Set `GEMINI_API_KEY` in Render's private environment-variable settings. The key stays on the backend and is never added to frontend settings.
+5. After the Vercel site has a URL, set `CORS_ORIGINS` to that exact origin, for example `https://your-site.vercel.app`. Add additional origins as a comma-separated list. Do not include a trailing slash.
+
+### Frontend — Vercel
+
+1. Import the repository into Vercel and select the same development branch.
+2. Set **Root Directory** to `frontend`. The build command is `npm run build` and the output directory is `dist`.
+3. Add `VITE_API_BASE_URL` with the Render backend URL, for example `https://your-api.onrender.com`. This value is public browser configuration; never put API keys in a `VITE_` variable.
+4. Deploy the frontend, then update the backend's `CORS_ORIGINS` to the resulting Vercel origin and redeploy the backend if needed.
+
+### Verify the live setup
+
+Open `https://your-api.onrender.com/health` and confirm it returns `status: ok`. Then try a supported image and an invalid file from the Vercel site. Keep the Gemini key only in Render's environment settings. Do not commit either backend `.env` or production secrets.
+
+Render's Blueprint supports Docker services, health checks, and dashboard-provided `sync: false` values for secrets; see the [Render Blueprint reference](https://render.com/docs/blueprint-spec). Vercel documents project root directories and build settings in [Configure a Build](https://vercel.com/docs/builds/configure-a-build).
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -198,6 +244,8 @@ KrishiSathi-AI/
 │   ├── recommendations.py   # Gemini AI guidance generator
 │   ├── knowledge_base.py    # Curated disease knowledge base (editable)
 │   ├── requirements.txt     # Python dependencies
+│   ├── requirements-test.txt# Lightweight backend test dependencies
+│   ├── tests/               # API and recommendation regression tests
 │   ├── .env.example         # Template for environment variables
 │   └── .env                 # YOUR keys (never commit this!)
 │
@@ -225,8 +273,11 @@ KrishiSathi-AI/
 │   ├── index.html
 │   ├── vite.config.ts
 │   ├── tailwind.config.js
+│   ├── vercel.json
 │   └── package.json
 │
+├── .github/workflows/ci.yml
+├── render.yaml
 ├── .gitignore
 └── README.md
 ```
@@ -287,7 +338,7 @@ No database or migration is needed — it's just a Python dictionary that agricu
 |---|---|---|
 | Gemini AI guidance | Needs API key | Get key from Google AI Studio |
 | GPU acceleration | Auto-detected | Installs CUDA version of PyTorch if GPU available |
-| Production deployment | Not configured | Set up a production WSGI/ASGI host |
+| Production deployment | Configuration included | Create Render and Vercel services using the deployment steps above |
 | Persistent image storage | Not implemented | Add cloud storage if needed |
 | Login / authentication | Not included by design | MVP focuses on core functionality |
 

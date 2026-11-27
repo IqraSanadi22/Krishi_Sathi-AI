@@ -6,7 +6,7 @@ export type LangKey =
   | 'howStep1' | 'howStep2' | 'howStep3' | 'benefits' | 'benefit1'
   | 'benefit2' | 'benefit3' | 'benefit4' | 'uploadTitle' | 'uploadDrag'
   | 'uploadOr' | 'uploadCamera' | 'uploadBrowse' | 'uploadRemove'
-  | 'uploadValidTypes' | 'uploadMaxSize' | 'uploadAnalyse' | 'predicting'
+  | 'uploadAreaLabel' | 'uploadValidTypes' | 'uploadMaxSize' | 'uploadAnalyse' | 'predicting'
   | 'predResults' | 'predScore' | 'disclaimer' | 'getGuidance' | 'loadingRec'
   | 'guidanceTitle' | 'recSource' | 'recSourceGemini' | 'recSourceFallback'
   | 'selectLanguage' | 'langEn' | 'langKn' | 'langHi' | 'tryAnother'
@@ -40,7 +40,8 @@ export const t: Translations = {
   uploadCamera: { en: 'Take Photo', kn: 'ಫೋಟೋ ತೆಗೆಯಿರಿ', hi: 'फोटो लें' },
   uploadBrowse: { en: 'Browse Files', kn: 'ಫೈಲ್‌ಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ', hi: 'फ़ाइलें ब्राउज़ करें' },
   uploadRemove: { en: 'Remove Image', kn: 'ಚಿತ್ರ ತೆಗೆದುಹಾಕಿ', hi: 'छवि हटाएँ' },
-  uploadValidTypes: { en: 'Accepts JPEG, PNG, WebP images', kn: 'JPEG, PNG, WebP ಚಿತ್ರಗಳನ್ನು ಸ್ವೀಕರಿಸುತ್ತದೆ', hi: 'JPEG, PNG, WebP छवियाँ स्वीकार करता है' },
+  uploadAreaLabel: { en: 'Image upload area', kn: 'ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಪ್ರದೇಶ', hi: 'छवि अपलोड क्षेत्र' },
+  uploadValidTypes: { en: 'Accepts JPEG, PNG, WebP, and GIF images', kn: 'JPEG, PNG, WebP ಮತ್ತು GIF ಚಿತ್ರಗಳನ್ನು ಸ್ವೀಕರಿಸುತ್ತದೆ', hi: 'JPEG, PNG, WebP और GIF छवियाँ स्वीकार करता है' },
   uploadMaxSize:   { en: 'Maximum file size: 10 MB', kn: 'ಗರಿಷ್ಠ ಫೈಲ್ ಗಾತ್ರ: 10 MB', hi: 'अधिकतम फ़ाइल आकार: 10 MB' },
   uploadAnalyse:  { en: 'Analyse Image', kn: 'ಚಿತ್ರ ವಿಶ್ಲೇಷಿಸಿ', hi: 'छवि का विश्लेषण करें' },
   predicting:   { en: 'Analysing your image…', kn: 'ನಿಮ್ಮ ಚಿತ್ರ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…', hi: 'आपकी छवि का विश्लेषण हो रहा है…' },
@@ -53,7 +54,7 @@ export const t: Translations = {
   guidanceTitle: { en: 'Disease Management Guidance', kn: 'ರೋಗ ನಿರ್ವಹಣಾ ಮಾರ್ಗದರ್ಶನ', hi: 'रोग प्रबंधन मार्गदर्शन' },
   recSource:    { en: 'Powered by', kn: 'ಸಹಾಯದಿಂದ', hi: 'द्वारा संचालित' },
   recSourceGemini:  { en: 'Google Gemini AI', kn: 'Google Gemini AI', hi: 'Google Gemini AI' },
-  recSourceFallback: { en: 'Basic Fallback (Gemini API not configured)', kn: 'ಮೂಲ ಫಾಲ್‌ಬ್ಯಾಕ್ (Gemini API ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ)', hi: 'बेसिक फ़ॉलबैक (Gemini API कॉन्फ़िगर नहीं)' },
+  recSourceFallback: { en: 'Basic guidance (AI service unavailable)', kn: 'ಮೂಲ ಮಾರ್ಗದರ್ಶನ (AI ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ)', hi: 'बुनियादी मार्गदर्शन (AI सेवा उपलब्ध नहीं)' },
   selectLanguage: { en: 'Select Language', kn: 'ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ', hi: 'भाषा चुनें' },
   langEn: { en: 'English', kn: 'English', hi: 'English' },
   langKn: { en: 'ಕನ್ನಡ', kn: 'ಕನ್ನಡ', hi: 'ಕನ್ನಡ' },

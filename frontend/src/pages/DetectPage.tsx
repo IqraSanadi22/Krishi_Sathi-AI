@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Leaf, ArrowLeft, AlertTriangle } from 'lucide-react'
 import type { Language, Prediction, RecommendationResponse } from '../types'
@@ -19,6 +19,12 @@ export default function DetectPage({ language }: DetectPageProps) {
   // Image state
   const [imageFile,    setImageFile]    = useState<File | null>(null)
   const [previewUrl,   setPreviewUrl]   = useState<string | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
+    }
+  }, [previewUrl])
 
   // Prediction state
   const [predictions,  setPredictions]  = useState<Prediction[] | null>(null)
@@ -43,7 +49,6 @@ export default function DetectPage({ language }: DetectPageProps) {
   }, [])
 
   const handleImageRemoved = useCallback(() => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl)
     setImageFile(null)
     setPreviewUrl(null)
     setPredictions(null)
@@ -51,7 +56,7 @@ export default function DetectPage({ language }: DetectPageProps) {
     setRecommendation(null)
     setPredError(null)
     setRecError(null)
-  }, [previewUrl])
+  }, [])
 
   const handlePredict = async () => {
     if (!imageFile) return
