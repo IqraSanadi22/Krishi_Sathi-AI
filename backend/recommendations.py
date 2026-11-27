@@ -56,10 +56,30 @@ def _get_gemini_client():
 
 
 # ── Prompt builder ─────────────────────────────────────────────────────────────
+
 def _build_prompt(predictions: list[dict], language: str, kb_info: str) -> str:
+    language_instructions = {
+        "en": """
+Write entirely in English.
+Use clear, simple English suitable for Indian farmers.
+""",
+        "hi": """
+Write entirely in Hindi using the Devanagari script (हिन्दी).
+Do NOT write Hindi using English letters (Hinglish).
+Translate every heading, explanation, recommendation, and sentence into natural Hindi.
+""",
+        "kn": """
+Write entirely in Kannada using the Kannada script (ಕನ್ನಡ).
+Do NOT write Kannada using English letters.
+Translate every heading, explanation, recommendation, and sentence into natural Kannada.
+"""
+    }
+
     lang_name = LANGUAGE_NAMES.get(language, "English")
-    top_pred = predictions[0]["label"] if predictions else "Unknown"
-    score = predictions[0]["score"] if predictions else 0.0
+    language_rule = language_instructions.get(
+        language,
+        language_instructions["en"]
+    )
 
     preds_text = "\n".join(
         f"  {i+1}. {p['label']} (model score: {p['score']:.2%})"
@@ -68,7 +88,7 @@ def _build_prompt(predictions: list[dict], language: str, kb_info: str) -> str:
 
     return f"""You are KrishiSathi AI, an agricultural assistant for Indian farmers.
 
-A farmer has uploaded a photograph of a crop leaf. An image-classification model (trained on the PlantVillage dataset) returned these predictions:
+A farmer has uploaded a photograph of a crop leaf. An image-classification model trained on the PlantVillage dataset returned these predictions:
 
 {preds_text}
 
@@ -77,43 +97,64 @@ Additional knowledge-base information for the top prediction:
 {kb_info}
 ---
 
-TASK: Write a clear, farmer-friendly disease report in {lang_name}.
+TASK:
+Generate a complete, clear, farmer-friendly disease report in {lang_name}.
 
-STRICT RULES (follow these exactly):
-1. Base your response ONLY on the predictions above and the knowledge-base information provided.
+MANDATORY LANGUAGE REQUIREMENTS:
+{language_rule}
+
+1. The entire report must be written in the selected language.
+2. Translate the English knowledge-base information before using it.
+3. Do not copy English sentences or paragraphs from the knowledge base into Hindi or Kannada responses.
+4. Translate all seven section headings.
+5. Do not mix English and the selected language, except for scientific disease names, crop names, abbreviations, and technical terms where necessary.
+6. Keep the language natural and easy for an ordinary farmer to understand.
+
+STRICT ACCURACY AND SAFETY RULES:
+1. Base your response ONLY on the predictions and knowledge-base information provided.
 2. Do NOT invent chemical names, pesticide brands, dosages, or application rates.
 3. Do NOT fabricate scientific references or claim authority you do not have.
-4. If you are unsure about any detail, say so and recommend consulting a local agricultural expert or Krishi Vigyan Kendra (KVK).
-5. Clearly state that the model scores are relative confidence values – they are NOT guaranteed probabilities of disease.
-6. If the top prediction score is below 50%, emphasise that the result is uncertain.
-7. The response MUST be in {lang_name} only. Write all headings and content in that language.
+4. If information is insufficient, clearly say so and recommend consulting a local agricultural expert or Krishi Vigyan Kendra (KVK).
+5. Explain that model scores represent relative confidence between disease classes, NOT guaranteed probabilities of disease.
+6. If the top prediction score is below 50%, clearly emphasise that the result is uncertain.
+7. Do not present a computer-generated prediction as a confirmed diagnosis.
+8. Preserve prediction labels and numerical scores accurately.
 
-RESPONSE FORMAT (use these exact section headings, translated into {lang_name}):
+REPORT STRUCTURE:
+Include all seven sections below, translating their headings into {lang_name}:
 
-**Most Likely Condition**
-[State the top prediction and explain what it is in simple words]
+1. Most Likely Condition
+Explain the top prediction in simple words.
 
-**Prediction Reliability**
-[Explain what the model scores mean and their limitations. Note if the confidence is low.]
+2. Prediction Reliability
+Explain the model score and its limitations. Mention low confidence if applicable.
 
-**What This Means**
-[Explain the disease/condition in simple farmer-friendly language]
+3. What This Means
+Explain the condition in farmer-friendly language.
 
-**Common Symptoms to Look For**
-[List 3-5 visible symptoms a farmer might observe on the plant]
+4. Common Symptoms to Look For
+List 3–5 visible symptoms, using only information supported by the knowledge base.
 
-**Management Recommendations**
-[General, evidence-based management steps from the knowledge base. No invented chemicals.]
+5. Management Recommendations
+Give practical management steps supported by the knowledge base. Do not invent chemical treatments.
 
-**Preventive Practices**
-[2-4 preventive measures for this disease/condition]
+6. Preventive Practices
+Give 2–4 preventive measures supported by the available information.
 
-**When to Seek Expert Help**
-[Clear guidance on when the farmer should contact an agricultural expert or KVK]
+7. When to Seek Expert Help
+Explain when the farmer should contact an agricultural expert or KVK.
 
-Keep the language simple and practical. Avoid jargon. This is for farmers, not scientists.
+FINAL CHECK BEFORE RESPONDING:
+- Is the entire report in {lang_name}?
+- Are Hindi responses written in Devanagari?
+- Are Kannada responses written in Kannada script?
+- Have all headings been translated?
+- Have unsupported treatments and dosages been avoided?
+
+If any answer is no, correct the report before returning it.
+
+Keep the language simple, practical, and reassuring.
 """
-
 
 # ── Fallback response ──────────────────────────────────────────────────────────
 def _build_fallback(
