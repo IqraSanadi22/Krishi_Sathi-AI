@@ -32,6 +32,7 @@ LANGUAGE_NAMES = {
 
 # ── Gemini client (lazy initialisation) ───────────────────────────────────────
 _gemini_client = None
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 def _get_gemini_client():
@@ -44,10 +45,10 @@ def _get_gemini_client():
         return None
 
     try:
-        import google.generativeai as genai
-        genai.configure(api_key=api_key)
-        _gemini_client = genai.GenerativeModel("gemini-1.5-flash")
-        logger.info("Gemini client initialised.")
+        from google import genai
+
+        _gemini_client = genai.Client(api_key=api_key)
+        logger.info("Gemini client initialised for model '%s'.", os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL))
         return _gemini_client
     except Exception as exc:
         logger.error("Failed to initialise Gemini client (%s).", type(exc).__name__)
@@ -215,7 +216,10 @@ def generate_recommendation(predictions: list[dict], language: str = "en") -> di
     prompt = _build_prompt(predictions, language, kb_info)
 
     try:
-        response = client.generate_content(prompt)
+        response = client.models.generate_content(
+            model=os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL),
+            contents=prompt,
+        )
         recommendation_text = response.text
         return {
             "recommendation": recommendation_text,

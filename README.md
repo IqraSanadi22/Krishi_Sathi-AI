@@ -39,6 +39,8 @@ npm --version
 ## 🔑 Gemini API Key (Required for Full AI Guidance)
 
 KrishiSathi AI uses the Google Gemini API to generate farmer-friendly disease explanations.
+The backend uses the supported `gemini-3.5-flash-lite` model by default. Override it with
+the server-only `GEMINI_MODEL` environment variable if needed.
 
 ### How to get a Gemini API key (free):
 1. Go to: https://aistudio.google.com/app/apikey
@@ -210,6 +212,8 @@ When the backend is running, visit: http://localhost:8000/docs
 ## ☁️ Deployment setup
 
 Deployment is prepared but is not created automatically. The backend uses the root `Dockerfile` and `render.yaml`; the frontend uses the Vercel settings below and `frontend/vercel.json` for SPA routing.
+
+> **Hugging Face free-tier note:** the current FastAPI backend needs a Docker Space, and Hugging Face requires PRO for Docker Spaces, even on CPU Basic hardware. Free personal accounts can host Gradio ZeroGPU Spaces instead, which would require adapting this app. A Static Space cannot run this backend or read server secrets.
 
 ### Backend — Render
 

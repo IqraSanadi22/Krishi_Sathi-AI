@@ -2,8 +2,11 @@ import recommendations
 
 
 class FailingGeminiClient:
-    def generate_content(self, _prompt):
-        raise RuntimeError("GEMINI_SECRET_NEVER_SHOW upstream diagnostics")
+    class Models:
+        def generate_content(self, **_kwargs):
+            raise RuntimeError("GEMINI_SECRET_NEVER_SHOW upstream diagnostics")
+
+    models = Models()
 
 
 def test_gemini_failure_returns_fallback_without_raw_exception(monkeypatch):
