@@ -55,7 +55,8 @@ export default function AboutPage({ language }: AboutPageProps) {
           <li className="flex items-start gap-2.5">
             <span className="mt-1.5 w-1.5 h-1.5 bg-amber-500 rounded-full flex-shrink-0" />
             <span>
-              Model scores represent <strong>relative class softmax distributions</strong>, not clinical biological certainty.
+              Model scores represent <strong>relative model confidence scores between disease classes</strong>,
+              not clinical biological certainty (and may not sum to 100%).
             </span>
           </li>
           <li className="flex items-start gap-2.5">

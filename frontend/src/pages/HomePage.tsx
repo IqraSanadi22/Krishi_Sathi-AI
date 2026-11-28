@@ -169,10 +169,12 @@ export default function HomePage({ language }: HomePageProps) {
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900 text-lg leading-snug">
-                      {crop.name}{' '}
-                      <span className="text-xs font-medium text-slate-400">
-                        ({language === 'kn' ? crop.kan : language === 'hi' ? crop.hin : crop.name})
-                      </span>
+                      {crop.name}
+                      {language !== 'en' && (
+                        <span className="text-xs font-medium text-slate-400">
+                          {' '}({language === 'kn' ? crop.kan : crop.hin})
+                        </span>
+                      )}
                     </h3>
                     <p className="text-xs text-emerald-700 font-medium mt-1">Identifies: {crop.diseases}</p>
                   </div>
