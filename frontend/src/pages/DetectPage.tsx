@@ -13,118 +13,46 @@ interface DetectPageProps {
   language: Language
 }
 
-// Interactive demo sample presets for instant 1-click testing
+// Interactive demo sample presets using real PlantVillage leaf photographs
 const sampleLeaves = [
   {
     name: 'Tomato Early Blight',
     crop: 'Tomato',
     emoji: '🍅',
-    hue: '#438945',
-    spotColor: '#4a2c11',
-    spots: true,
+    path: '/samples/tomato_early_blight.jpg',
+    filename: 'tomato_early_blight.jpg',
   },
   {
     name: 'Potato Late Blight',
     crop: 'Potato',
     emoji: '🥔',
-    hue: '#2f6930',
-    spotColor: '#20160a',
-    spots: true,
+    path: '/samples/potato_late_blight.jpg',
+    filename: 'potato_late_blight.jpg',
   },
   {
     name: 'Corn Common Rust',
     crop: 'Maize (Corn)',
     emoji: '🌽',
-    hue: '#638c35',
-    spotColor: '#b84a14',
-    spots: true,
+    path: '/samples/corn_common_rust.jpg',
+    filename: 'corn_common_rust.jpg',
   },
   {
     name: 'Healthy Crop Leaf',
     crop: 'Tomato',
     emoji: '🌿',
-    hue: '#258a36',
-    spotColor: '#258a36',
-    spots: false,
+    path: '/samples/tomato_healthy.jpg',
+    filename: 'tomato_healthy.jpg',
   },
 ]
 
-// Generates an in-memory sample leaf image file for instant zero-friction testing
-function createSampleLeafFile(sample: typeof sampleLeaves[0]): Promise<File> {
-  return new Promise((resolve) => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 320
-    canvas.height = 320
-    const ctx = canvas.getContext('2d')
-
-    if (ctx) {
-      // Natural soft background
-      ctx.fillStyle = '#f1f5f9'
-      ctx.fillRect(0, 0, 320, 320)
-
-      // Draw leaf shape
-      ctx.save()
-      ctx.translate(160, 160)
-      ctx.beginPath()
-      ctx.moveTo(0, -110)
-      ctx.bezierCurveTo(90, -70, 95, 60, 0, 115)
-      ctx.bezierCurveTo(-95, 60, -90, -70, 0, -110)
-      ctx.fillStyle = sample.hue
-      ctx.fill()
-
-      // Leaf main vein
-      ctx.beginPath()
-      ctx.moveTo(0, -100)
-      ctx.lineTo(0, 100)
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)'
-      ctx.lineWidth = 3
-      ctx.stroke()
-
-      // Secondary veins
-      for (let y = -70; y <= 70; y += 30) {
-        ctx.beginPath()
-        ctx.moveTo(0, y)
-        ctx.lineTo(45, y - 25)
-        ctx.moveTo(0, y)
-        ctx.lineTo(-45, y - 25)
-        ctx.strokeStyle = 'rgba(255,255,255,0.3)'
-        ctx.lineWidth = 1.8
-        ctx.stroke()
-      }
-
-      // Disease spots if applicable
-      if (sample.spots) {
-        ctx.fillStyle = sample.spotColor
-        const spotCoords = [
-          { x: 22, y: -25, r: 14 },
-          { x: -30, y: 15, r: 18 },
-          { x: 12, y: 40, r: 10 },
-          { x: -18, y: -45, r: 12 },
-        ]
-        spotCoords.forEach(({ x, y, r }) => {
-          ctx.beginPath()
-          ctx.arc(x, y, r, 0, Math.PI * 2)
-          ctx.fill()
-          // Halo around spot
-          ctx.beginPath()
-          ctx.arc(x, y, r + 4, 0, Math.PI * 2)
-          ctx.strokeStyle = 'rgba(217, 119, 6, 0.5)'
-          ctx.lineWidth = 2
-          ctx.stroke()
-        })
-      }
-      ctx.restore()
-    }
-
-    canvas.toBlob((blob) => {
-      const file = new File(
-        [blob || new Blob([])],
-        `${sample.name.toLowerCase().replace(/\s+/g, '_')}.jpg`,
-        { type: 'image/jpeg' },
-      )
-      resolve(file)
-    }, 'image/jpeg', 0.92)
-  })
+// Loads a real sample leaf image from public/samples/ for instant zero-friction testing
+async function loadSampleLeafFile(sample: typeof sampleLeaves[0]): Promise<File> {
+  const response = await fetch(sample.path)
+  if (!response.ok) {
+    throw new Error(`Could not load sample image (${sample.filename})`)
+  }
+  const blob = await response.blob()
+  return new File([blob], sample.filename, { type: blob.type || 'image/jpeg' })
 }
 
 export default function DetectPage({ language }: DetectPageProps) {
@@ -172,9 +100,13 @@ export default function DetectPage({ language }: DetectPageProps) {
   }, [])
 
   const handleSelectSample = async (sample: typeof sampleLeaves[0]) => {
-    const file = await createSampleLeafFile(sample)
-    const url = URL.createObjectURL(file)
-    handleImageSelected(file, url)
+    try {
+      const file = await loadSampleLeafFile(sample)
+      const url = URL.createObjectURL(file)
+      handleImageSelected(file, url)
+    } catch (err: unknown) {
+      setPredError(extractErrorMessage(err))
+    }
   }
 
   const handlePredict = async () => {
